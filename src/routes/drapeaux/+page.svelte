@@ -9,7 +9,7 @@
 		'https://restcountries.com/v3.1/region/america',
 		'https://restcountries.com/v3.1/region/africa',
 		'https://restcountries.com/v3.1/region/Oceania',
-		'https://restcountries.com/v3.1/all'
+		'https://restcountries.com/v3.1/all?fields=translations,flags'
 	];
 
 	// Données et états utilisés dans le jeu
@@ -24,6 +24,7 @@
 	let showGame = false; // Booléen pour afficher ou non le jeu
 	let isFinished = false;
 	let selectedOption = null;
+	let usedFlags = []; // Pays déjà tirés dans la session en cours
 
 	// Fonction principale pour récupérer les données depuis l’API
 	async function fetchData() {
@@ -47,31 +48,43 @@
 	// Fonction appelée quand l'utilisateur sélectionne une région (via un bouton par exemple)
 	function findUrl(index) {
 		urlSelected = urls[index]; // Sélection de l’URL en fonction de l'index du tableau
+		usedFlags = [];
+		gamePart = 0;
+		counter = 0;
+		isFinished = false;
+		showResult = false;
 		showGame = true; // On passe à l’écran du jeu
 		fetchData(); // On charge les données de cette région
 	}
 
-	// Sélectionne un pays au hasard pour le deviner
+	// Sélectionne un pays au hasard pas encore vu dans cette session
 	function oneFlag() {
-		const randomIndex = Math.floor(Math.random() * flags.length);
-		const selected = flags[randomIndex];
+		const available = flags.filter((f) => !usedFlags.includes(f.translations.fra.common));
+		const pool = available.length > 0 ? available : flags;
+		const randomIndex = Math.floor(Math.random() * pool.length);
+		const selected = pool[randomIndex];
 		countryName = selected.translations.fra.common; // Nom du pays (en français)
 		countryFlag = selected.flags.png; // URL de son drapeau
+		usedFlags.push(countryName);
 	}
 
-	// Génère un faux nom de pays au hasard
+	// Génère un faux nom de pays au hasard, différent de la bonne réponse
 	function randomNameOne() {
-		const randomIndex = Math.floor(Math.random() * flags.length);
-		dataNameRandomOne = flags[randomIndex].translations.fra.common;
+		let name;
+		do {
+			const randomIndex = Math.floor(Math.random() * flags.length);
+			name = flags[randomIndex].translations.fra.common;
+		} while (name === countryName);
+		dataNameRandomOne = name;
 	}
 
-	// Génère un deuxième faux nom de pays, différent du premier
+	// Génère un deuxième faux nom de pays, différent du premier et de la bonne réponse
 	function randomNameTwo() {
 		let name;
 		do {
 			const randomIndex = Math.floor(Math.random() * flags.length);
 			name = flags[randomIndex].translations.fra.common;
-		} while (name === dataNameRandomOne); // Tant que c’est le même que le précédent, on recommence
+		} while (name === dataNameRandomOne || name === countryName);
 		dataNameRandomTwo = name;
 	}
 
@@ -105,6 +118,7 @@
 		counter = 0;
 		isFinished = false;
 		showResult = false;
+		usedFlags = [];
 		oneFlag();
 		randomNameOne();
 		randomNameTwo();

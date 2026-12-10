@@ -14,7 +14,7 @@
 	onMount(async () => {
 		try {
 			// Encodage de l'URL pour sécuriser la requête
-			const endpoint = 'https://restcountries.com/v3.1/all';
+			const endpoint = 'https://restcountries.com/v3.1/all?fields=translations,name,flags,demonyms';
 			const encodedEndpoint = encodeURIComponent(endpoint);
 
 			// On fait appel au proxy

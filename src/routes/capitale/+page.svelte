@@ -7,7 +7,7 @@
 		'https://restcountries.com/v3.1/region/america',
 		'https://restcountries.com/v3.1/region/africa',
 		'https://restcountries.com/v3.1/region/oceania',
-		'https://restcountries.com/v3.1/all'
+		'https://restcountries.com/v3.1/all?fields=capital,flags,translations'
 	];
 
 	let regions = [
@@ -16,7 +16,7 @@
 		{ name: 'Amérique', url: 'https://restcountries.com/v3.1/region/america' },
 		{ name: 'Afrique', url: 'https://restcountries.com/v3.1/region/africa' },
 		{ name: 'Océanie', url: 'https://restcountries.com/v3.1/region/oceania' },
-		{ name: 'Monde entier', url: 'https://restcountries.com/v3.1/all' }
+		{ name: 'Monde entier', url: 'https://restcountries.com/v3.1/all?fields=capital,flags,translations' }
 	];
 
 	let flags = [];
@@ -64,7 +64,11 @@
 
 		const correctCapital = country.capital?.[0] || 'Capitale inconnue';
 
-		const random1 = flags[Math.floor(Math.random() * flags.length)].capital?.[0] || 'Inconnue';
+		let random1;
+		do {
+			random1 = flags[Math.floor(Math.random() * flags.length)].capital?.[0] || 'Inconnue';
+		} while (random1 === correctCapital);
+
 		let random2;
 		do {
 			random2 = flags[Math.floor(Math.random() * flags.length)].capital?.[0] || 'Inconnue';
